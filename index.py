@@ -1,6 +1,7 @@
 from flask import Flask, request, Response
 import requests
 import json
+import os
 
 app = Flask(__name__)
 
@@ -15,7 +16,7 @@ def check_banned(player_id):
 
     try:
         response = requests.get(url, headers=headers)
-        
+
         if response.status_code == 200:
             data = response.json().get("data", {})
             is_banned = data.get("is_banned", 0)
@@ -36,32 +37,26 @@ def check_banned(player_id):
                 }
             }
             return Response(json.dumps(result, indent=4), mimetype="application/json")
-        
         else:
-            error_result = {
-                "owner": {
-                    "credit": "FARHAN EXE",
-                    "apiowner": "FARHAN",
-                    "youtube": "https://www.youtube.com/@FARHAN_EXE",
-                    "discord": "https://www.discord.gg/Dj6A2HRWyS"
-                },
-                "output": {
-                    "status": "error"
-                }
-            }
-            return Response(json.dumps(error_result, indent=4), mimetype="application/json")
+            return Response(json.dumps({"status": "error", "message": "Garena server error"}), mimetype="application/json")
 
     except Exception as e:
-        return Response(json.dumps({"error": str(e)}), mimetype="application/json")
+        return Response(json.dumps({"status": "error", "message": str(e)}), mimetype="application/json")
+
+@app.route("/", methods=["GET"])
+def home():
+    return {
+        "message": "Farhan EXE Ban Checker API is Live!",
+        "usage": "/apis/check_ban?uid=YOUR_UID"
+    }
 
 @app.route("/apis/check_ban", methods=["GET"])
 def bancheck():
     player_id = request.args.get("uid", "")
-
     if not player_id:
         return Response(json.dumps({"error": "UID parameter is missing"}), mimetype="application/json")
-
     return check_banned(player_id)
 
 if __name__ == "__main__":
-    app.run(debug=True, port=4070)
+
+    app.run(host='0.0.0.0', port=4070, debug=False)
